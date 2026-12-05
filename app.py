@@ -73,7 +73,7 @@ def init_db():
     conn = sqlite3.connect('database.db')
     cursor = conn.cursor()
     
-    cursor.execute('''
+    cursor.execute(
       
               # Users Table for Student Sign Up & Login
         
@@ -85,9 +85,9 @@ username TEXT UNIQUE NOT NULL,
             quizzes_passed INTEGER DEFAULT 0,
             last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-    ''')
+    )
     
-    cursor.execute('''
+    cursor.execute(
         CREATE TABLE IF NOT EXISTS partnerships (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             full_name TEXT,
@@ -96,7 +96,7 @@ username TEXT UNIQUE NOT NULL,
             proposal_type TEXT,
             message TEXT
         )
-    ''')
+    )
     
     conn.commit()
     conn.close()
