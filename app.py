@@ -6,7 +6,7 @@ from google.genai import types
 
 app = Flask(__name__)
 app.secret_key = 'atolagbe_secret_key_2026'
-# --- INITIALIZE GENAI CLIENT ---
+
 client = genai.Client()
 MODEL = "gemini-flash-latest"
 
