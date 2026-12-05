@@ -104,6 +104,80 @@ username TEXT UNIQUE NOT NULL,
 
 init_db()
 
+# --- PUBLIC STUDENT SIGN UP ---
+@app.route('/signup', methods=['GET', 'POST'])
+def signup():
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip().lower()
+        email = request.form.get('email', '').strip().lower()
+        password = request.form.get('password', '').strip()
+        
+        if not username or not email or not password:
+            flash('All fields are required to sign up!', 'danger')
+            return redirect(url_for('signup'))
+            
+        try:
+            conn = sqlite3.connect('database.db')
+            cursor = conn.cursor()
+            cursor.execute('''
+                INSERT INTO users (username, email, password)
+                VALUES (?, ?, ?)
+            ''', (username, email, password))
+            conn.commit()
+            conn.close()
+            
+            flash('Account created successfully! Please log in.', 'success')
+            return redirect(url_for('login'))
+        except sqlite3.IntegrityError:
+            flash('Username or Email already exists! Try logging in.', 'warning')
+            return redirect(url_for('login'))
+            
+    return render_template('signup.html')
+
+
+# --- REGULAR MEMBER / STUDENT LOGIN ---
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip().lower()
+        password = request.form.get('password', '').strip()
+        
+        # Check Database for Registered Students/Users
+        conn = sqlite3.connect('database.db')
+        cursor = conn.cursor()
+        cursor.execute("SELECT username, password FROM users WHERE username = ? OR email = ?", (username, username))
+        user_row = cursor.fetchone()
+        conn.close()
+        
+        if user_row and user_row[1] == password:
+            session['user'] = user_row[0]
+            flash('Welcome back to your portal!', 'success')
+            return redirect(url_for('dashboard'))
+        else:
+            flash('Invalid credentials or account not found. Please sign up first!', 'danger')
+            return redirect(url_for('login'))
+            
+    return render_template('login.html')
+
+
+# --- DEDICATED CEO / MASTER ADMIN LOGIN ---
+@app.route('/ceo-login', methods=['GET', 'POST'])
+def ceo_login():
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip().lower()
+        password = request.form.get('password', '').strip()
+        
+        # Secure Master Admin credentials
+        if username == "admin" and password == "password":
+            session['user'] = "master_ceo"
+            flash('Master Admin access granted, Boss!', 'success')
+            return redirect(url_for('ceo_leads')) # Directs straight to CEO Command/Leads
+        else:
+            flash('Unauthorized access attempt.', 'danger')
+            return redirect(url_for('ceo_login'))
+            
+    return render_template('ceo_login.html')
+
 # --- PUBLIC ROUTES ---
 
 @app.route('/')
