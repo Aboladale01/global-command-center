@@ -6,7 +6,6 @@ from google.genai import types
 
 app = Flask(__name__)
 app.secret_key = 'atolagbe_secret_key_2026'
-
 # --- INITIALIZE GENAI CLIENT ---
 client = genai.Client()
 MODEL = "gemini-flash-latest"
@@ -75,7 +74,7 @@ def init_db():
     cursor = conn.cursor()
     
     cursor.execute('''
-        CREATE TABLE IF NOT EXISTS leads (
+      
               # Users Table for Student Sign Up & Login
         
         CREATE TABLE IF NOT EXISTS student_rewards (
