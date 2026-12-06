@@ -83,7 +83,13 @@ def init_db():
         )
     ''')
 
+    # Auto-create Master Admin if it doesn't exist
     cursor.execute('''
+        INSERT OR IGNORE INTO users (username, email, password)
+        VALUES (?, ?, ?)
+    ''', ('atolagbeking', 'admin@atolagbe.com', 'Boss1234'))
+
+ cursor.execute('''
         CREATE TABLE IF NOT EXISTS leads (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             email TEXT NOT NULL,
