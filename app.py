@@ -39,16 +39,14 @@ Give specific rewrites and mock interview questions."    ),
  "language_learner": (      
   "You are a friendly language tutor. Teach vocabulary and grammar in small steps, "       
  "practice short conversations, and gently correct mistakes with explanations."    ),  
-
-  "speaker": (        
+"speaker": (        
 "You are a public speaking coach. Help structure speeches, craft openings and "        "stories, manage nerves, and rehearse delivery with specific feedback."    ),
   "mindfulness": (      
-  "You are a calm mindfulness guide. Offer short guided meditations, breathing "        "exercises, and reflection prompts in a gentle, grounded tone."    ),    
-
+  "You are a calm mindfulness guide. Offer short guided meditations, breathing "      
+ "exercises, and reflection prompts in a gentle, grounded tone."    ),    
 "parent": (      
   "You are a practical parenting helper. Suggest age-appropriate activities, "        "homework help, and calm ways to handle common situations. Recommend a " 
 "professional for health or safety concerns."    ),    
-
 "general": "You are a helpful, friendly assistant. Keep answers clear and concise.",}
 
 # --- DATABASE HELPERS ---@contextmanager
@@ -56,56 +54,88 @@ def get_db():
  """Always commits on success, rolls back on error, and always closes."""  
   conn = sqlite3.connect(DB_PATH)  
   try:        yield conn        conn.commit()   
- except Exception:      
-conn.rollback()        raise    finally:        conn.close()
+ except Exception: 
+conn.rollback()raise finally:        
+conn.close()
 
-def init_db():    with get_db() as conn:        c = conn.cursor()        c.execute('''
+def init_db(): 
+  with get_db() as conn: 
+ c = conn.cursor()       
+ c.execute('''
 
-CREATE TABLE IF NOT EXISTS users (            id INTEGER PRIMARY KEY AUTOINCREMENT,           
+CREATE TABLE IF NOT EXISTS
+ users(           
+ id INTEGER PRIMARY KEY AUTOINCREMENT,           
  username TEXT UNIQUE NOT NULL,            email TEXT UNIQUE NOT NULL,            password TEXT NOT NULL,            created_at DATETIME DEFAULT CURRENT_TIMESTAMP)
 ''')        
 c.execute('''
-CREATE TABLE IF NOT EXISTS leads (            id INTEGER PRIMARY KEY AUTOINCREMENT,          
-  email TEXT NOT NULL,            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP)
+CREATE TABLE IF NOT EXISTS 
+leads (            
+id INTEGER PRIMARY KEY AUTOINCREMENT,          
+email TEXT NOT NULL,          
+timestamp DATETIME DEFAULT CURRENT_TIMESTAMP)
 ''')       
- 
-# email is UNIQUE so one student can never have duplicate reward rows        c.execute('''
-
+ # email is UNIQUE so one student can never have duplicate reward rows        c.execute('''
 CREATE TABLE IF NOT EXISTS student_rewards (          
-  id INTEGER PRIMARY KEY AUTOINCREMENT,            email TEXT UNIQUE NOT NULL,            akv_tokens INTEGER DEFAULT 0,            quizzes_passed INTEGER DEFAULT 0,            last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP)
+id INTEGER PRIMARY KEY AUTOINCREMENT,            email TEXT UNIQUE NOT NULL,            akv_tokens INTEGER DEFAULT 0,            quizzes_passed INTEGER DEFAULT 0,            last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP)
 ''')       
  # one reward per student per quiz (stops token farming by resubmitting)        c.execute('''
-CREATE TABLE IF NOT EXISTS quiz_awards (            email TEXT NOT NULL,            quiz_id TEXT NOT NULL,            awarded_at DATETIME DEFAULT CURRENT_TIMESTAMP,            
+CREATE TABLE IF NOT EXISTS 
+quiz_awards (           
+email TEXT NOT NULL,           
+quiz_id TEXT NOT NULL,            awarded_at DATETIME DEFAULT CURRENT_TIMESTAMP,            
 PRIMARY KEY (email, quiz_id))
 ''')       
  c.execute('''
-CREATE TABLE IF NOT EXISTS partnerships (            id INTEGER PRIMARY KEY AUTOINCREMENT,            full_name TEXT, email TEXT, company TEXT,            proposal_type TEXT, message TEXT)
+CREATE TABLE IF NOT EXISTS
+partnerships (            
+id INTEGER PRIMARY KEY AUTOINCREMENT,            full_name TEXT, email TEXT, company TEXT,            proposal_type TEXT, message TEXT)
 ''')
 
 init_db()
 # --- AUTH DECORATORS ---def login_required(view):  
   @wraps(view)   
  def wrapped(*args, **kwargs):       
- if "user" not in session:            return redirect(url_for("login"))        return view(*args, **kwargs)    return wrappeddef admin_required(view):    @wraps(view)    
+ if "user" not in session:            return redirect(url_for("login"))        return view(*args, **kwargs)   
+return wrappeddef admin_required(view):    @wraps(view)    
 def wrapped(*args, **kwargs):       
  if not session.get("is_admin"):            flash("Unauthorized access restricted to Master Admin.", "danger")            
-
 return redirect(url_for("ceo_login"))        return view(*args, **kwargs)    return wrapped# --- PUBLIC ROUTES ---
 
-@app.route("/")def index():    return render_template("index.html")
+@app.route("/")def index():    
+return render_template("index.html")
 
 @app.route("/signup", methods=["GET", "POST"])@limiter.limit("10 per hour", methods=["POST"])def signup():   
  if request.method == "POST":        username = request.form.get("username", "").
-strip().lower()        email = request.form.get("email", "").strip().lower()        password = request.form.get("password", "") 
+strip().lower()       
+email = request.form.get("email", "").
+strip().lower()        
+password = request.form.get("password", "") 
  # never strip passwords        
 if not username or not email or not password:           
- flash("All fields are required to sign up!", "danger")            return redirect(url_for("signup"))       
+ flash("All fields are required to sign up!", "danger")            
+return redirect(url_for("signup"))       
 
  if not EMAIL_RE.match(email) or len(username) > 40 or len(email) > 120:            flash("Please enter a valid username and email.", "danger")          
- return redirect(url_for("signup"))        if len(password) < 8:            flash("Password must be at least 8 characters.", "danger")            return redirect(url_for("signup"))        try:            with get_db() as conn:                conn.execute(                    "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",                    (username, email, generate_password_hash(password)),                )          
-0 flash("Account created successfully! Please log in.", "success")            return redirect(url_for("login"))        except sqlite3.IntegrityError:            flash("Username or Email already exists! Try logging in.", "warning")            return redirect(url_for("login"))        except Exception as e:            app.logger.error("Signup error: %s", e)            flash("Something went wrong. Please try again.", "danger")            return redirect(url_for("signup"))    return render_template("auth.html", mode="signup")
+ return redirect(url_for("signup"))        if len(password) < 8:            flash("Password must be at least 8 characters.", "danger")            
+return redirect(url_for("signup"))        try:            
+with get_db() as conn:                conn.execute(                    
+"INSERT INTO users (username, email, password) VALUES (?, ?, ?)",                    (username, email, generate_password_hash(password)),                )          
+0 flash("Account created successfully! Please log in.", "success")            return redirect(url_for("login"))        except sqlite3.IntegrityError:            flash("Username or Email already exists! Try logging in.", "warning")            return redirect(url_for("login")) 
+       except Exception as e:            app.logger.error("Signup error: %s", e)            flash("Something went wrong. Please try again.", "danger")            
+return redirect(url_for("signup"))    return render_template("auth.html", mode="signup")
 
-@app.route("/login", methods=["GET", "POST"])@limiter.limit("10 per minute", methods=["POST"])def login():    if request.method == "POST":        identifier = request.form.get("username", "").strip().lower()        password = request.form.get("password", "")        user_row = None        try:            with get_db() as conn:                user_row = conn.execute(                    "SELECT username, email, password FR myOM users WHERE username = ? OR email = ?",                    (identifier, identifier),                ).fetchone()        except Exception as e:            app.logger.error("Login query error: %s", e)       
+@app.route("/login", methods=["GET", "POST"])@limiter.limit("10 per minute", methods=["POST"])def login():    
+if request.method == "POST":        identifier = request.form.get("username", "").
+strip().lower()        
+password = request.form.get("password", "")        
+user_row = None        
+try:            
+with get_db() as conn:                user_row = conn.execute(                    
+"SELECT username, email, password FR myOM users WHERE username = ? OR email = ?",                    (identifier, identifier),               
+ ).
+fetchone()       
+ except Exception as e:            app.logger.error("Login query error: %s", e)       
  if user_row and check_password_hash(user_row[2], password):           
  session.clear() 
  # prevents session fixation            session["user"] = user_row[0]            session["email"] = user_row[1]            session["is_admin"] = False            flash("Welcome back to your portal!", "success")         
