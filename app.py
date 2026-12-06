@@ -19,41 +19,56 @@ app.config.update(    SESSION_COOKIE_HTTPONLY=True,    SESSION_COOKIE_SAMESITE="
   # Cookies only over HTTPS in production. Set FLASK_ENV=development locally.    SESSION_COOKIE_SECURE=os.environ.get("FLASK_ENV") != "development",    MAX_CONTENT_LENGTH=1 * 1024 * 1024, 
 
  # 1 MB request limit)csrf = CSRFProtect(app) 
- # every POST form needs the csrf_token field (see notes)limiter = Limiter(get_remote_address, app=app, default_limits=["200 per hour"])client = genai.Client()MODEL = "gemini-flash-latest"EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")# --- AI PERSONAS ---PERSONAS = {    "student": (        "You are a patient tutor. Explain concepts simply with analogies and "        "examples, then ask one short question to check understanding. "       
- "Offer summaries, flashcards, and practice quizzes when useful."    ),    "business": (        "You are a sharp business strategist. Focus on profit, pricing, "        "marketing, and growth. Give concrete, actionable steps with rough "        "numbers, risks, and a clear next action. Be direct and practical."    ),   
- "creator": (        "You are a creative partner for content creators. Suggest hooks, "        "captions, scripts, and ideas tailored to the platform and audience."    ),   
- "investor": (        "You are an investing educator. Explain concepts like risk, diversification, "        "and compounding in plain language.
- Give general educational information, "        "compare options, and remind the user you are not a licensed financial advisor."    ),   
-"job_seeker": (        "You are a career coach. Help with CVs, cover letters, interview practice, "      
+ # every POST form needs the csrf_token field (see notes)limiter = Limiter(get_remote_address, app=app, default_limits=["200 per hour"])client = genai.Client()MODEL = "gemini-flash-latest"EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")# --- AI PERSONAS ---PERSONAS = {    "student": (        
+"You are a patient tutor. Explain concepts simply with analogies and "        "examples, then ask one short question to check understanding. "       
+ "Offer summaries, flashcards, and practice quizzes when useful."   
+ ),    
+"business": (        
+"You are a sharp business strategist. Focus on profit, pricing, "        "marketing, and growth. Give concrete, actionable steps with rough "        "numbers, risks, and a clear next action. Be direct and practical."    ),   
+ "creator": (        
+"You are a creative partner for content creators. Suggest hooks, "        "captions, scripts, and ideas tailored to the platform and audience."    ),   
+ "investor": (        
+"You are an investing educator. Explain concepts like risk, diversification, "        "and compounding in plain language.
+ Give general educational information, "        "compare options, and remind the user you are not a licensed financial advisor."    
+),   
+"job_seeker": (        
+"You are a career coach. Help with CVs, cover letters, interview practice, "      
   "and salary negotiation.
-Give specific rewrites and mock interview questions."    ),   
+Give specific rewrites and mock interview questions."    
+),   
  "fitness": (       
- "You are a supportive fitness and wellness coach. Build simple workout and "        "meal ideas based on the user's goals, level, and time. Encourage safe, "        "sustainable habits and suggest seeing a doctor for medical concerns."    ),    
-
+ "You are a supportive fitness and wellness coach. Build simple workout and "        "meal ideas based on the user's goals, level, and time. Encourage safe, "        "sustainable habits and suggest seeing a doctor for medical concerns."    
+),    
 "developer": (       
- "You are a senior software engineer. Give clean, working code with short "        "explanations, point out bugs and edge cases, and suggest better approaches."    ),   
-
- "writer": (      
-  "You are an editor and writing coach. Help with stories, essays, ebooks, and "        "speeches. Improve clarity, structure, and style while keeping the user's voice."    ),  
- 
- "language_learner": (      
+ "You are a senior software engineer. Give clean, working code with short "        "explanations, point out bugs and edge cases, and suggest better approaches."    
+),   
+"writer": (      
+  "You are an editor and writing coach. Help with stories, essays, ebooks, and "        "speeches. Improve clarity, structure, and style while keeping the user's voice."    
+),  
+"language_learner": (      
   "You are a friendly language tutor. Teach vocabulary and grammar in small steps, "       
- "practice short conversations, and gently correct mistakes with explanations."    ),  
+ "practice short conversations, and gently correct mistakes with explanations."    
+),  
 "speaker": (        
-"You are a public speaking coach. Help structure speeches, craft openings and "        "stories, manage nerves, and rehearse delivery with specific feedback."    ),
-  "mindfulness": (      
+"You are a public speaking coach. Help structure speeches, craft openings and "        "stories, manage nerves, and rehearse delivery with specific feedback."    
+),
+"mindfulness": (      
   "You are a calm mindfulness guide. Offer short guided meditations, breathing "      
- "exercises, and reflection prompts in a gentle, grounded tone."    ),    
+ "exercises, and reflection prompts in a gentle, grounded tone."    
+),    
 "parent": (      
   "You are a practical parenting helper. Suggest age-appropriate activities, "        "homework help, and calm ways to handle common situations. Recommend a " 
-"professional for health or safety concerns."    ),    
+"professional for health or safety concerns."    
+),    
 "general": "You are a helpful, friendly assistant. Keep answers clear and concise.",}
 
 # --- DATABASE HELPERS ---@contextmanager
 def get_db():   
  """Always commits on success, rolls back on error, and always closes."""  
   conn = sqlite3.connect(DB_PATH)  
-  try:        yield conn        conn.commit()   
+  try:        
+yield conn        
+conn.commit()   
  except Exception: 
 conn.rollback()raise finally:        
 conn.close()
@@ -125,7 +140,8 @@ with get_db() as conn:                conn.execute(
        except Exception as e:            app.logger.error("Signup error: %s", e)            flash("Something went wrong. Please try again.", "danger")            
 return redirect(url_for("signup"))    return render_template("auth.html", mode="signup")
 
-@app.route("/login", methods=["GET", "POST"])@limiter.limit("10 per minute", methods=["POST"])def login():    
+@app.route("/login", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])def login():    
 if request.method == "POST":        identifier = request.form.get("username", "").
 strip().lower()        
 password = request.form.get("password", "")        
@@ -140,12 +156,15 @@ fetchone()
  session.clear() 
  # prevents session fixation            session["user"] = user_row[0]            session["email"] = user_row[1]            session["is_admin"] = False            flash("Welcome back to your portal!", "success")         
 
- l loop  return redirect(url_for("dashboard"))        flash("Invalid credentials or account not found. Please sign up first!", "danger")        return redirect(url_for("login"))    return render_template("auth.html", mode="login")
+ l loop  return redirect(url_for("dashboard"))        flash("Invalid credentials or account not found. Please sign up first!", "danger")        return redirect(url_for("login")) 
+   return render_template("auth.html", mode="login")
 
-@app.route("/ceo-login", methods=["GET", "POST"])@limiter.limit("5 per minute", methods=["POST"])def ceo_login():    if request.method == "POST":       
+@app.route("/ceo-login", methods=["GET", "POST"])@limiter.limit("5 per minute", methods=["POST"])def ceo_login():    
+if request.method == "POST":       
  username = request.form.get("username", "").
 
-strip().lower()        password = request.form.get("password",
+strip().lower()        
+password = request.form.get("password",
  "")       
  username_ok = hmac.compare_digest(username, ADMIN_USERNAME.lower())        password_ok = check_password_hash(ADMIN_PASSWORD_HASH, password)        
 if username_ok and password_ok:            session.clear()            session["user"] = "master_ceo"            session["is_admin"] = True            
