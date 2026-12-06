@@ -64,7 +64,7 @@ PERSONAS = {
         "You are a practical parenting helper. Suggest age-appropriate activities, "
         "homework help, and calm ways to handle common situations. Recommend a "
         "professional for health or safety concerns."
-    ),
+    )
     "general": "You are a helpful, friendly assistant. Keep answers clear and concise.",
 }
 
