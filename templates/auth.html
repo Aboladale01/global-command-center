@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atolagbe Academy - Portal Authentication</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <header class="p-6 text-center">
+        <h1 class="text-2xl font-bold tracking-tight text-amber-400">Atolagbe Academy</h1>
+        <p class="text-slate-400 text-sm mt-1">Your core digital wealth & learning portal</p>
+    </header>
+
+    <main class="max-w-md w-full mx-auto px-6 py-8 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl my-auto">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6 space-y-2">
+                    {% for category, message in messages %}
+                        <div class="p-3 text-sm rounded-lg {% if category == 'danger' or category == 'warning' %}bg-red-500/10 border border-red-500/20 text-red-400{% else %}bg-emerald-500/10 border border-emerald-500/20 text-emerald-400{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="flex border-b border-slate-800 mb-6">
+            <a href="{{ url_for('login') }}" class="flex-1 pb-3 text-center font-medium text-sm transition {% if mode == 'login' %}border-b-2 border-amber-400 text-amber-400{% else %}text-slate-400 hover:text-slate-200{% endif %}">
+                Log In
+            </a>
+            <a href="{{ url_for('signup') }}" class="flex-1 pb-3 text-center font-medium text-sm transition {% if mode == 'signup' %}border-b-2 border-amber-400 text-amber-400{% else %}text-slate-400 hover:text-slate-200{% endif %}">
+                Sign Up
+            </a>
+        </div>
+
+        {% if mode == 'login' %}
+        <form method="POST" action="{{ url_for('login') }}" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Username or Email</label>
+                <input type="text" name="username" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-amber-400 text-sm" placeholder="Enter your username or email">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Password</label>
+                <input type="password" name="password" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-amber-400 text-sm" placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-semibold py-3 rounded-xl transition shadow-lg shadow-amber-400/10">
+                Log In
+            </button>
+        </form>
+
+        {% else %}
+        <form method="POST" action="{{ url_for('signup') }}" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Username</label>
+                <input type="text" name="username" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-amber-400 text-sm" placeholder="Choose a username">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Email Address</label>
+                <input type="email" name="email" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-amber-400 text-sm" placeholder="name@example.com">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Password</label>
+                <input type="password" name="password" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-amber-400 text-sm" placeholder="At least 8 characters">
+                <p class="text-xs text-slate-500 mt-1">Must be at least 8 characters long.</p>
+            </div>
+
+            <button type="submit" class="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-semibold py-3 rounded-xl transition shadow-lg shadow-amber-400/10">
+                Create Account
+            </button>
+        </form>
+        {% endif %}
+
+    </main>
+
+    <footer class="p-6 text-center text-xs text-slate-500 space-x-2">
+        <a href="{{ url_for('privacy') }}" class="hover:text-slate-300">Privacy</a>
+        <span>·</span>
+        <a href="{{ url_for('terms') }}" class="hover:text-slate-300">Terms</a>
+        <span>·</span>
+        <a href="{{ url_for('index') }}" class="hover:text-slate-300">Home</a>
+    </footer>
+
+</body>
+</html>
