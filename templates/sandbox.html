@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atolagbe Academy | Interactive Wealth Sandbox</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --gold: #d97706;
+            --emerald: #10b981;
+            --danger: #f87171;
+            --bg-light: #f8fafc;
+            --card-bg: #1e293b;
+            --text-light: #f8fafc;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--primary); color: var(--text-light); line-height: 1.6; padding: 40px 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: var(--card-bg); padding: 40px; border-radius: 16px; border-top: 5px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h1 { color: var(--gold); font-size: 2rem; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+        p.sub { color: #94a3b8; margin-bottom: 30px; font-size: 1rem; }
+        .tool-box { background: #0f172a; padding: 25px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 25px; }
+        .tool-box h3 { margin-bottom: 8px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: #cbd5e1; }
+        input { width: 100%; padding: 12px; background: #1e293b; border: 1px solid #475569; color: white; border-radius: 8px; font-size: 1rem; margin-bottom: 15px; }
+        input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .btn { display: inline-block; background-color: var(--accent); color: white; padding: 12px 25px; border-radius: 8px; border: none; font-weight: bold; font-size: 1rem; cursor: pointer; transition: background 0.3s; width: 100%; text-align: center; }
+        .btn:hover { background-color: #1d4ed8; }
+        .error-msg { display: none; margin-top: 15px; color: var(--danger); font-weight: 600; font-size: 0.95rem; }
+        .result-box { margin-top: 20px; padding: 20px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--emerald); border-radius: 8px; display: none; }
+        .result-box h3 { color: var(--emerald); margin-bottom: 5px; }
+        #outputMessage { font-size: 1.1rem; color: var(--text-light); }
+        .disclaimer { margin-top: 12px; font-size: 0.8rem; color: #94a3b8; }
+        .back-btn { display: inline-block; margin-top: 30px; color: #94a3b8; text-decoration: none; font-weight: 600; }
+        .back-btn:hover { color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1><i class="fa-solid fa-laptop-code"></i> Wealth &amp; Growth Sandbox</h1>
+    <p class="sub">Test out live algorithmic models and financial projection pipelines built for Atolagbe Academy students.</p>
+
+    <div class="tool-box">
+        <h3><i class="fa-solid fa-chart-line" style="color:var(--gold);"></i> Compound Wealth Simulator</h3>
+        <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 20px;">Calculate your projected digital asset and savings growth over time.</p>
+
+        <label for="monthlyInput">Monthly Investment / Savings (₦):</label>
+        <input type="number" id="monthlyInput" placeholder="e.g. 50000" value="50000" min="1" step="any" inputmode="decimal">
+
+        <label for="yearsInput">Investment Horizon (Years):</label>
+        <input type="number" id="yearsInput" placeholder="e.g. 5" value="5" min="1" step="any" inputmode="decimal">
+
+        <button type="button" class="btn" id="runBtn">Run Wealth Simulation</button>
+
+        <div class="error-msg" id="errorMsg" role="alert"></div>
+
+        <div class="result-box" id="resultArea" aria-live="polite">
+            <h3>Simulation Complete</h3>
+            <p id="outputMessage"></p>
+            <p class="disclaimer">Illustrative projection only, assuming a constant 12% annual return. Real returns vary and are not guaranteed.</p>
+        </div>
+    </div>
+
+    <a href="/" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Return to Command Center</a>
+</div>
+
+<script>
+    const ANNUAL_RETURN = 0.12;
+    // Monthly rate that compounds to exactly 12% per year (about 0.949%)
+    const MONTHLY_RATE = Math.pow(1 + ANNUAL_RETURN, 1 / 12) - 1;
+
+    function showError(message) {
+        const err = document.getElementById('errorMsg');
+        err.textContent = message;
+        err.style.display = 'block';
+        document.getElementById('resultArea').style.display = 'none';
+    }
+
+    function calculateWealth() {
+        const monthly = parseFloat(document.getElementById('monthlyInput').value);
+        const years = parseFloat(document.getElementById('yearsInput').value);
+
+        if (!isFinite(monthly) || !isFinite(years) || monthly <= 0 || years <= 0) {
+            showError('Please enter valid positive numbers, Boss.');
+            return;
+        }
+
+        document.getElementById('errorMsg').style.display = 'none';
+
+        const totalMonths = Math.round(years * 12);
+        const futureValue = monthly * ((Math.pow(1 + MONTHLY_RATE, totalMonths) - 1) / MONTHLY_RATE);
+        const totalContributed = monthly * totalMonths;
+
+        const naira = (n) => '₦' + Math.round(n).toLocaleString('en-NG');
+
+        // Build with textContent for user-derived numbers; only static markup uses innerHTML
+        const out = document.getElementById('outputMessage');
+        out.innerHTML = '';
+        out.append('Over ');
+        const y = document.createElement('strong');
+        y.textContent = years + (years === 1 ? ' year' : ' years');
+        out.append(y, ', investing ' + naira(monthly) + ' monthly (' + naira(totalContributed) + ' contributed) can grow to an estimated ');
+        const fv = document.createElement('strong');
+        fv.style.color = '#f59e0b';
+        fv.style.fontSize = '1.3rem';
+        fv.textContent = naira(futureValue);
+        out.append(fv, '!');
+
+        document.getElementById('resultArea').style.display = 'block';
+    }
+
+    document.getElementById('runBtn').addEventListener('click', calculateWealth);
+    ['monthlyInput', 'yearsInput'].forEach(function (id) {
+        document.getElementById(id).addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') calculateWealth();
+        });
+    });
+</script>
+
+</body>
+</html>
