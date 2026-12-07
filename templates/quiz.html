@@ -1,0 +1,30 @@
+<div id="quiz"></div>
+<p id="result"></p>
+<button onclick="submitQuiz()">Submit Quiz</button>
+
+<script>
+const questions = [
+  {q: "What is the first step in manifestation?", o: ["Waiting", "Getting clear on what you want", "Comparing yourself to others", "Complaining"], a: 1},
+  {q: "Which habit best supports manifestation?", o: ["Daily visualization and affirmation", "Doubting often", "Avoiding goals", "Rushing results"], a: 0},
+  {q: "Taking inspired action means:", o: ["Doing nothing", "Acting on steps that align with your goal", "Only thinking about it", "Waiting for luck"], a: 1},
+  {q: "What helps clear limiting beliefs?", o: ["Ignoring them", "Reinforcing them", "Noticing and replacing them with empowering ones", "Blaming others"], a: 2},
+  {q: "Why is gratitude useful?", o: ["It shifts focus to abundance", "It guarantees instant wealth", "It replaces effort", "It has no effect"], a: 0}
+];
+
+document.getElementById("quiz").innerHTML = questions.map((x, i) =>
+  `<div><p><b>${i + 1}. ${x.q}</b></p>` +
+  x.o.map((opt, j) =>
+    `<label><input type="radio" name="q${i}" value="${j}"> ${opt}</label><br>`
+  ).join("") + `</div>`
+).join("");
+
+function submitQuiz() {
+  let score = 0;
+  questions.forEach((x, i) => {
+    const pick = document.querySelector(`input[name="q${i}"]:checked`);
+    if (pick && +pick.value === x.a) score++;
+  });
+  document.getElementById("result").textContent =
+    `You scored ${score} / ${questions.length}`;
+}
+</script>
