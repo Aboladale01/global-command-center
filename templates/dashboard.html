@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Atolagbe Academy{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="fw-bold text-white">
+            Welcome back, {{ session.get('user', 'Boss') | title }}! 👑
+        </h1>
+        <p class="text-muted">Your Global Command Center is running smoothly.</p>
+    </div>
+</div>
+
+<div class="row mt-4 g-3">
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100 bg-dark text-white border-warning">
+            <h6 class="text-uppercase text-warning font-monospace">AKV Balance</h6>
+            <h2 class="fw-bold mb-0 text-warning">{{ akv_balance|default(0) }}</h2>
+            <small class="text-white-50">Earned from reading & quizzes</small>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100 bg-dark text-white border-secondary">
+            <h4>📚 Ebook Reader</h4>
+            <p class="text-muted small">Continue reading and earning AKV tokens.</p>
+            <a href="{{ url_for('reader') }}" class="btn btn-outline-warning btn-sm mt-auto align-self-start">Open Reader</a>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100 bg-dark text-white border-secondary">
+            <h4>🤖 AI Mentor</h4>
+            <p class="text-muted small">Ask questions and get instant guidance.</p>
+            <a href="{{ url_for('ai_mentor') }}" class="btn btn-outline-warning btn-sm mt-auto align-self-start">Chat with AI</a>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100 bg-dark text-white border-secondary">
+            <h4>🛠️ Support Center</h4>
+            <p class="text-muted small">Need help or have visitor inquiries?</p>
+            <a href="{{ url_for('support') }}" class="btn btn-outline-warning btn-sm mt-auto align-self-start">Visit Support</a>
+        </div>
+    </div>
+</div>
+
+{% if session.get('is_admin') %}
+<div class="row mt-3 g-3">
+    <div class="col-12">
+        <div class="card shadow-sm p-3 bg-dark text-white border-warning">
+            <h4 class="text-warning">👑 CEO Leads & Admin Controls</h4>
+            <p class="mb-2 text-muted small">Review visitor inquiries, lead capture data, and performance metrics.</p>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('ceo_leads') }}" class="btn btn-warning btn-sm">View Leads</a>
+                <a href="{{ url_for('admin') }}" class="btn btn-outline-info btn-sm">System Metrics</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
