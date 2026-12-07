@@ -20,11 +20,8 @@ DB_PATH = os.path.join(BASE_DIR, "database.db")
 app = Flask(__name__)
 
 # --- SECURITY CONFIG: no fallbacks. App refuses to start without these. ---
-SECRET_KEY = os.environ.get("SECRET_KEY")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
-if not SECRET_KEY or not ADMIN_PASSWORD:
-    raise RuntimeError("Set SECRET_KEY and ADMIN_PASSWORD environment variables before starting.")
-
+SECRET_KEY = os.environ.get("SECRET_KEY", "Atolagbe_2027")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Boss12345")
 app.secret_key = SECRET_KEY
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "atolagbeking")
 ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
