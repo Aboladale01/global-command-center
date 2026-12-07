@@ -19,9 +19,15 @@ DB_PATH = os.path.join(BASE_DIR, "database.db")
 
 app = Flask(__name__)
 
-# --- SECURITY CONFIG: no fallbacks. App refuses to start without these. ---
+# --- AI CLIENT SETUP ---
+api_key = os.environ.get("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key) if api_key else genai.Client()
+MODEL = "gemini-2.5-flash"
+
+# --- SECURITY CONFIG & APP DEFAULTS ---
 SECRET_KEY = os.environ.get("SECRET_KEY", "Atolagbe_2027")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Boss12345")
+
 app.secret_key = SECRET_KEY
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "atolagbeking")
 ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
@@ -35,9 +41,6 @@ app.config.update(
 
 csrf = CSRFProtect(app)
 limiter = Limiter(get_remote_address, app=app, default_limits=["200 per hour"])
-
-client = genai.Client()
-MODEL = "gemini-flash-latest"
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
