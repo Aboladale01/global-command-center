@@ -227,7 +227,8 @@ def login():
                 ).fetchone()
         except Exception as e:
             app.logger.error("Login query error: %s", e)
- if user_row and check_password_hash(user_row[2], password):
+
+        if user_row and check_password_hash(user_row[2], password):
             session.clear()
             session["user"] = user_row[0]
             session["email"] = user_row[1]
@@ -239,19 +240,6 @@ def login():
         return redirect(url_for("login"))
 
     return render_template("auth.html", mode="login")
-if user_row and check_password_hash(user_row[2], password):
-            session.clear()
-            session["user"] = user_row[0]
-            session["email"] = user_row[1]
-            session["is_admin"] = False
-            flash("Welcome back to your portal!", "success")
-            return redirect(url_for("dashboard"))
-
-        flash("Invalid credentials or account not found. Please sign up first!", "danger")
-        return redirect(url_for("login"))
-
-    return render_template("auth.html", mode="login")
-
 @app.route("/ceo-login", methods=["GET", "POST"])
 @limiter.limit("5 per minute", methods=["POST"])
 def ceo_login():
