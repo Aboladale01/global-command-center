@@ -1,4 +1,3 @@
-```python
 # ==========================================
 # FILE 1/3: IMPORTS, CONFIG, AND APP SETUP
 # ==========================================
@@ -104,9 +103,6 @@ PERSONAS = {
     ),
     "general": "You are a helpful, friendly assistant. Keep answers clear and concise.",
 }
-```
-
-```python
 # ==========================================
 # FILE 2/3: DATABASE HELPERS AND AUTH ROUTES
 # ==========================================
@@ -265,9 +261,6 @@ def ceo_login():
         return redirect(url_for("ceo_login"))
 
     return render_template("ceo_login.html")
-```
-
-```python
 # ==========================================
 # FILE 3/3: DASHBOARD, FEATURES, AND APP RUN
 # ==========================================
