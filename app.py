@@ -334,8 +334,7 @@ def reader():
     return render_template("reader_view.html", title=sample_title,
                            content=sample_content, tokens=total_ecosystem_tokens)
 
-
-@app.route("/ai-mentor", methods=["GET", "POST"])
+@app.route("/ai_mentor", methods=["GET", "POST"])
 @login_required
 @limiter.limit("20 per hour", methods=["POST"])
 def ai_mentor():
@@ -347,8 +346,9 @@ def ai_mentor():
 
     if request.method == "POST" and user_prompt:
         try:
+            # Using the core standard stable model name
             response = client.models.generate_content(
-                model=MODEL,
+                model="gemini-2.5-flash",
                 contents=user_prompt,
                 config=types.GenerateContentConfig(
                     system_instruction=PERSONAS[selected_persona],
@@ -357,12 +357,12 @@ def ai_mentor():
             )
             response_text = response.text or "The AI Mentor had no answer this time. Please rephrase."
         except Exception as e:
-            app.logger.error("Gemini error: %s", e)
-            response_text = "The AI Mentor is unavailable right now. Please try again shortly."
+            # This will print the exact reason to your Render logs so we can see it if it happens again
+            app.logger.error("Gemini API Error: %s", str(e))
+            response_text = f"AI Mentor is temporarily resting. (Error details logged)"
 
     return render_template("ai_mentor.html", personas=PERSONAS, selected=selected_persona,
                            response=response_text, prompt=user_prompt)
-
 
 @app.route("/quiz")
 @login_required
