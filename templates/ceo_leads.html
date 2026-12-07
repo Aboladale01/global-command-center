@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atolagbe Academy - CEO Leads Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row">
+
+    <aside class="w-full md:w-64 bg-slate-900 border-r border-slate-800 p-6 flex flex-col justify-between">
+        <div>
+            <h1 class="text-xl font-bold tracking-tight text-amber-400 mb-8">Atolagbe Academy</h1>
+            
+            <nav class="space-y-2">
+                <a href="{{ url_for('dashboard') }}" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">Dashboard</a>
+                <a href="{{ url_for('ai_mentor') }}" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">AI Mentor</a>
+                <a href="{{ url_for('reader') }}" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">Reader</a>
+                <a href="{{ url_for('support') }}" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">Support</a>
+                
+                {% if session.get('is_admin') %}
+                <a href="{{ url_for('ceo_leads') }}" class="block px-4 py-2.5 rounded-xl text-sm font-medium bg-amber-400/10 text-amber-300 border border-amber-400/20 mt-4">👑 CEO Leads</a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <div class="pt-6 border-t border-slate-800">
+            <a href="{{ url_for('logout') }}" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 transition">Logout</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-6 md:p-10 max-w-5xl mx-auto w-full">
+        
+        <header class="mb-8">
+            <div class="flex items-center space-x-3 mb-2">
+                <span class="px-3 py-1 bg-amber-400/10 border border-amber-400/20 text-amber-400 text-xs font-semibold uppercase tracking-wider rounded-full">Restricted Access</span>
+            </div>
+            <h2 class="text-3xl font-bold tracking-tight text-slate-100">👑 CEO Command: Student Lead Database</h2>
+            <p class="text-slate-400 text-sm mt-1">Real-time list of visitors and students who opted in for your downloads via the email gate.</p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6 space-y-2">
+                    {% for category, message in messages %}
+                        <div class="p-3 text-sm rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 bg-slate-950/50 text-slate-400 text-xs uppercase tracking-wider">
+                            <th class="py-4 px-6 font-semibold">#</th>
+                            <th class="py-4 px-6 font-semibold">Student / Visitor Email</th>
+                            <th class="py-4 px-6 font-semibold">Capture Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 text-sm">
+                        {% if leads %}
+                            {% for lead in leads %}
+                            <tr class="hover:bg-slate-800/50 transition">
+                                <td class="py-4 px-6 text-slate-400 font-mono">{{ loop.index }}</td>
+                                <td class="py-4 px-6 text-slate-200 font-medium">{{ lead[0] }}</td>
+                                <td class="py-4 px-6 text-slate-400 font-mono text-xs">{{ lead[1] }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="3" class="py-12 text-center text-slate-500">
+                                    No leads captured yet. Test your email gate live on your site!
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <a href="{{ url_for('index') }}" class="inline-flex items-center text-xs font-semibold text-amber-400 hover:text-amber-300 transition">
+                ← Return to Public Command
+            </a>
+        </div>
+
+    </main>
+
+</body>
+</html>
