@@ -319,7 +319,6 @@ def dashboard():
 
     return render_template("dashboard.html", user_name=session.get("user", "Boss"), akv_balance=akv_balance)
 
-
 @app.route("/reader")
 @login_required
 def reader():
