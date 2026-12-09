@@ -241,6 +241,7 @@ def login():
         return redirect(url_for("login"))
 
     return render_template("auth.html", mode="login")
+
 @app.route("/ceo-login", methods=["GET", "POST"])
 @limiter.limit("5 per minute", methods=["POST"])
 def ceo_login():
