@@ -176,12 +176,6 @@ def admin_required(view):
 def index():
     return render_template("index.html")
 
-
-
-There is a small syntax error in the `/reader` route's database query (`.fetchone()` was missing its closing parenthesis `)`). 
-
-Here is the **corrected and fully working code** for both routes. Replace those sections in your `app.py` with this clean code:
-
 @app.route("/signup", methods=["GET", "POST"])
 @limiter.limit("10 per minute", methods=["POST"])
 def signup():
