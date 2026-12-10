@@ -394,7 +394,17 @@ EXCERPT:
         app.logger.error("Quiz generation error: %s", str(e))
         return jsonify({"error": "Failed to generate quiz at this time."}), 500
 
-@app.route("/ai_mentor", methods=["GET", "POST"])
+import traceback
+
+@app.route("/ai-mentor/quiz", methods=["POST"])
+def generate_quiz():
+    try:
+        # ... your existing code here ...
+        return jsonify(quiz)
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
 @login_required
 @limiter.limit("20 per hour", methods=["POST"])
 def ai_mentor():
