@@ -103,6 +103,92 @@ PERSONAS = {
     "general": "You are a helpful, friendly assistant. Keep answers clear and concise.",
 }
 
+# --- TOPICS & FAST QUIZ GENERATION ---
+TOPICS = {
+    "anchor":   {"title": "The Anchor Protocol", "pdf": "ebooks/anchor_protocol.pdf"},
+    "grid":     {"title": "Resilient and Grid", "pdf": "ebooks/resilient_grid.pdf"},
+    "grit":     {"title": "Grit and Resilient", "pdf": "ebooks/grit_resilient.pdf"},
+    "mindful":  {"title": "Mindful Meditation", "pdf": "ebooks/mindful.pdf"},
+    "speaking": {"title": "Public Speaking", "pdf": "ebooks/public_speaking.pdf"},
+    "manifest": {"title": "Manifestation", "pdf": "ebooks/manifestation.pdf"},
+    "wealth":   {"title": "Wealth Blueprint", "pdf": "ebooks/wealth_blueprint.pdf"},
+}
+
+BOOK_CACHE = {}
+
+
+def get_fast_excerpt(topic_key: str, max_pages: int = 4, max_chars: int = 6000) -> str:
+    topic = TOPICS[topic_key]
+
+    if topic_key not in BOOK_CACHE:
+        try:
+            BOOK_CACHE[topic_key] = PdfReader(topic["pdf"])
+        except Exception as e:
+            app.logger.error("PDF load error for %s: %s", topic_key, e)
+            return ""
+
+    reader = BOOK_CACHE[topic_key]
+    total_pages = len(reader.pages)
+    if total_pages == 0:
+        return ""
+
+    start_page = random.randint(0, max(0, total_pages - 1))
+    end_page = min(total_pages, start_page + max_pages)
+
+    chunks = []
+    for idx in range(start_page, end_page):
+        text = reader.pages[idx].extract_text() or ""
+        if text.strip():
+            chunks.append(text)
+        if sum(len(c) for c in chunks) >= max_chars:
+            break
+
+    return "\n".join(chunks)[:max_chars]
+
+
+@app.route("/api/generate-quiz", methods=["POST"])
+def generate_quiz():
+    try:
+        data = request.get_json() or {}
+        key = data.get("topic")
+        seen = data.get("seen", [])
+
+        try:
+            count = max(1, min(10, int(data.get("count", 3))))
+        except (TypeError, ValueError):
+            count = 3
+
+        if key not in TOPICS:
+            return jsonify({"error": "Invalid topic selected."}), 400
+
+        excerpt = get_fast_excerpt(key)
+        if not excerpt:
+            return jsonify({"error": "Could not read content from this ebook."}), 500
+
+        prompt = f"""You are a mentor quizzing a student on "{TOPICS[key]['title']}".
+Using ONLY this book excerpt, write {count} multiple-choice questions.
+Avoid repeating these questions: {seen}
+Return ONLY a valid JSON array of objects with keys:
+"question", "options" (array of 4 strings), "answer_index" (integer 0-3), and "explanation".
+
+EXCERPT:
+{excerpt}"""
+
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                temperature=0.7,
+                response_mime_type="application/json",
+            ),
+        )
+
+        return response.text, 200, {"Content-Type": "application/json"}
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": "Failed to generate quiz.", "details": str(e)}), 500
 
 # --- DATABASE HELPERS ---
 @contextmanager
