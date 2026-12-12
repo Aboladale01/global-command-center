@@ -587,6 +587,9 @@ def download_ebook_5():
 def download_ebook_6():
     return "Downloading Ebook 6..."
 
+@app.route("/download-ebook-7")
+def download_ebook_7():
+    return "Downloading Ebook 7..."
 
 @app.route("/send-download", methods=["POST"])
 @limiter.limit("10 per hour", methods=["POST"])
