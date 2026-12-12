@@ -183,16 +183,6 @@ EXCERPT:
             ),
         )
 
-        return 
-response.text, 200,
-
- {"Content-Type": "application/json"}
-
-    except Exception as e:
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": "Failed to generate quiz.", "details": str(e)}), 500
-
 # --- DATABASE HELPERS ---
 @contextmanager
 def get_db():
