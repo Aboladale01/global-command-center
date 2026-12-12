@@ -122,10 +122,10 @@ def get_fast_excerpt(topic_key: str, max_pages: int = 4, max_chars: int = 6000) 
     if topic_key not in BOOK_CACHE:
         try:
             BOOK_CACHE[topic_key] = PdfReader(topic["pdf"])
+        
         except Exception as e:
             app.logger.error("PDF load error for %s: %s", topic_key, e)
-           
- return ""
+            return ""
 
     reader = BOOK_CACHE[topic_key]
     total_pages = len(reader.pages)
@@ -141,7 +141,7 @@ def get_fast_excerpt(topic_key: str, max_pages: int = 4, max_chars: int = 6000) 
         if text.strip():
             chunks.append(text)
         if sum(len(c) for c in chunks) >= max_chars:
-       break
+            break
 
     return "\n".join(chunks)[:max_chars]
 
@@ -150,9 +150,9 @@ def generate_quiz():
     try:
         data = request.get_json() or {}
         key = data.get("topic")
-        seen = data.get("seen", [])
+        seen = data.get("seen", []
 
-        try:
+       try:
             count = max(1, min(10, int(data.get("count", 3))))
         except (TypeError, ValueError):
             count = 3
