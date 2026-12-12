@@ -116,7 +116,6 @@ TOPICS = {
 
 BOOK_CACHE = {}
 
-
 def get_fast_excerpt(topic_key: str, max_pages: int = 4, max_chars: int = 6000) -> str:
     topic = TOPICS[topic_key]
 
@@ -144,7 +143,6 @@ def get_fast_excerpt(topic_key: str, max_pages: int = 4, max_chars: int = 6000) 
             break
 
     return "\n".join(chunks)[:max_chars]
-
 
 @app.route("/api/generate-quiz", methods=["POST"])
 def generate_quiz():
@@ -177,11 +175,18 @@ EXCERPT:
         response = client.models.generate_content(
             model="gemini-2.5-flash",
             contents=prompt,
-           config=types.GenerateContentConfig(
+            config=types.GenerateContentConfig(
                 temperature=0.7,
                 response_mime_type="application/json",
             ),
         )
+
+        return response.text, 200, {"Content-Type": "application/json"}
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": "Failed to generate quiz.", "details": str(e)}), 500
 
 # --- DATABASE HELPERS ---
 @contextmanager
@@ -196,8 +201,6 @@ def get_db():
         raise
     finally:
         conn.close()
-
-
 def init_db():
     with get_db() as conn:
         c = conn.cursor()
