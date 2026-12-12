@@ -150,9 +150,9 @@ def generate_quiz():
     try:
         data = request.get_json() or {}
         key = data.get("topic")
-        seen = data.get("seen", []
+        seen = data.get("seen", [])
 
-       try:
+        try:
             count = max(1, min(10, int(data.get("count", 3))))
         except (TypeError, ValueError):
             count = 3
@@ -163,7 +163,7 @@ def generate_quiz():
         excerpt = get_fast_excerpt(key)
         if not excerpt:
             return jsonify({"error": "Could not read content from this ebook."}), 500
-
+   
         prompt = f"""You are a mentor quizzing a student on "{TOPICS[key]['title']}".
 Using ONLY this book excerpt, write {count} multiple-choice questions.
 Avoid repeating these questions: {seen}
