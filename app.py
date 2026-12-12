@@ -177,13 +177,15 @@ EXCERPT:
         response = client.models.generate_content(
             model="gemini-2.5-flash",
             contents=prompt,
-            config=types.GenerateContentConfig(
+           config=types.GenerateContentConfig(
                 temperature=0.7,
                 response_mime_type="application/json",
             ),
         )
 
-        return response.text, 200, {"Content-Type": "application/json"}
+     return response.text, 200,
+
+ {"Content-Type": "application/json"}
 
     except Exception as e:
         import traceback
@@ -416,65 +418,6 @@ def reader():
     return render_template("reader_view.html", title=sample_title,
                            content=sample_content, tokens=total_ecosystem_tokens)
 
-# --- TOPICS & BOOKS CONFIGURATION ---
-TOPICS = {
-    "anchor":   {"title": "The Anchor Protocol", "pdf": "ebooks/anchor_protocol.pdf"},
-    "grid":     {"title": "Resilient and Grid", "pdf": "ebooks/resilient_grid.pdf"},
-    "grit":     {"title": "Grit and Resilient", "pdf": "ebooks/grit_resilient.pdf"},
-    "mindful":  {"title": "Mindful Meditation", "pdf": "ebooks/mindful.pdf"},
-    "speaking": {"title": "Public Speaking", "pdf": "ebooks/public_speaking.pdf"},
-    "manifest": {"title": "Manifestation", "pdf": "ebooks/manifestation.pdf"},
-    "wealth":   {"title": "Wealth Blueprint", "pdf": "ebooks/wealth_blueprint.pdf"},
-}
-
-# Helper to load books safely (with fallback if a PDF file is missing)
-def load_book(path):
-    try:
-        reader = PdfReader(path)
-        return "\n".join(p.extract_text() or "" for p in reader.pages)
-    except Exception as e:
-        return f"Content unavailable for this topic."
-
-# Load all books into memory upon startup
-BOOKS = {k: load_book(v["pdf"]) for k, v in TOPICS.items()}
-
-def random_excerpt(text, size=6000):
-    if not text or len(text) <= size:
-        return text
-    start = random.randint(0, max(0, len(text) - size))
-    return text[start:start + size]
-
-# --- QUIZ GENERATION ROUTE ---
-@app.route("/api/generate-quiz", methods=["POST"])
-def generate_quiz():
-    data = request.get_json() or {}
-    key = data.get("topic")
-    count = data.get("count", 3)
-    seen = data.get("seen", [])
-
-    if key not in TOPICS:
-        return jsonify({"error": "Invalid topic selected."}), 400
-
-    book_text = BOOKS.get(key, "")
-    excerpt = random_excerpt(book_text)
-
-    prompt = f"""You are a mentor quizzing a student on "{TOPICS[key]['title']}".
-Using ONLY this book excerpt, write {count} multiple-choice questions.
-Don't repeat: {seen}
-Return ONLY a valid JSON array of objects with keys: "question", "options" (an array of 4 choices), "answer_index" (0-3), and "explanation".
-
-EXCERPT:
-{excerpt}"""
-
-    try:
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=0.7,
-                response_mime_type="application/json"
-            ),
-        )
         return response.text, 200, {'Content-Type': 'application/json'}
     except Exception as e:
         app.logger.error("Quiz generation error: %s", str(e))
