@@ -408,16 +408,13 @@ def reader():
     return render_template("reader_view.html", title=sample_title,
                            content=sample_content, tokens=total_ecosystem_tokens)
 
-        return response.text, 200, {'Content-Type': 'application/json'}
-    except Exception as e:
-        app.logger.error("Quiz generation error: %s", str(e))
-        return jsonify({"error": "Failed to generate quiz at this time."}), 500
 
 import traceback
 
 @app.route("/ai-mentor/quiz", methods=["POST"])
 def generate_quiz():
     try:
+
         # ... your existing code here ...
         return jsonify(quiz)
     except Exception as e:
@@ -463,7 +460,6 @@ QUIZ_ID = "quiz-1"
 QUIZ_TOTAL_QUESTIONS = 4
 PASS_PERCENT = 75
 REWARD_TOKENS = 100
-
 
 @app.route("/submit-quiz", methods=["POST"])
 @login_required
@@ -522,12 +518,10 @@ def submit_quiz():
 
     return render_template("quiz_result.html", percentage=score_percentage, passed=passed, tokens=earned_tokens)
 
-
 @app.route("/sandbox")
 @login_required
 def sandbox():
     return render_template("sandbox.html")
-
 
 @app.route("/support", methods=["GET", "POST"])
 @limiter.limit("5 per hour", methods=["POST"])
@@ -545,8 +539,8 @@ def support():
         return redirect(url_for("support"))
     return render_template("support.html")
 
-
 # --- DOWNLOAD & LEAD ROUTES ---
+
 
 @app.route("/download-ebook-1")
 def download_ebook_1():
