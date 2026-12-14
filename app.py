@@ -411,10 +411,6 @@ def reader():
 
 import traceback
 
-@app.route("/ai-mentor/quiz", methods=["POST"])
-def generate_quiz():
-    try:
-
         # ... your existing code here ...
         return jsonify(quiz)
     except Exception as e:
