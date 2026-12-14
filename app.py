@@ -405,23 +405,9 @@ def reader():
     except Exception as e:
         app.logger.error("Reader token total error: %s", e)
 
-    return render_template("reader_view.html", title=sample_title,
-                           content=sample_content, tokens=total_ecosystem_tokens)
-
-
-import traceback
-
-        # ... your existing code here ...
-        return jsonify(quiz)
-    except Exception as e:
-        traceback.print_exc()
-        return jsonify({"error": str(e)}), 500
-
-@login_required
-@limiter.limit("20 per hour", methods=["POST"])
-def ai_mentor():
-    response_text = ""
-    selected_persona = request.form.get("persona", "general")
+            response_text = response.text or "The AI Mentor had no answer this time. Please rephrase."
+        except Exception as e:
+            # This will print the exact reason to your Render logs so we can see it if it happens again
     if selected_persona not in PERSONAS:
         selected_persona = "general"
     user_prompt = request.form.get("prompt", "").strip()[:4000]
