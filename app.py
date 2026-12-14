@@ -392,6 +392,7 @@ def dashboard():
 
     return render_template("dashboard.html", user_name=session.get("user", "Boss"), akv_balance=akv_balance)
 
+
 @app.route("/reader")
 @login_required
 def reader():
@@ -405,16 +406,25 @@ def reader():
     except Exception as e:
         app.logger.error("Reader token total error: %s", e)
 
-            response_text = response.text or "The AI Mentor had no answer this time. Please rephrase."
-        except Exception as e:
-            # This will print the exact reason to your Render logs so we can see it if it happens again
+    return render_template(
+        "reader_view.html",
+        title=sample_title,
+        content=sample_content,
+        tokens=total_ecosystem_tokens,
+    )
+
+@app.route("/ai-mentor", methods=["GET", "POST"])
+@login_required
+@limiter.limit("20 per hour", methods=["POST"])
+def ai_mentor():
+    response_text = ""
+    selected_persona = request.form.get("persona", "general")
     if selected_persona not in PERSONAS:
         selected_persona = "general"
     user_prompt = request.form.get("prompt", "").strip()[:4000]
 
     if request.method == "POST" and user_prompt:
         try:
-            # Using the core standard stable model name
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=user_prompt,
@@ -423,14 +433,20 @@ def reader():
                     temperature=0.7,
                 ),
             )
-            response_text = response.text or "The AI Mentor had no answer this time. Please rephrase."
+            response_text = (
+                response.text
+                or "The AI Mentor had no answer this time. Please rephrase."
+            )
         except Exception as e:
-            # This will print the exact reason to your Render logs so we can see it if it happens again
             app.logger.error("Gemini API Error: %s", str(e))
-            response_text = f"AI Mentor is temporarily resting. (Error details logged)"
+            response_text = "AI Mentor is temporarily resting. (Error details logged)"
 
-    return render_template("ai_mentor.html", personas=PERSONAS, selected=selected_persona,
-                           response=response_text, prompt=user_prompt)
+    return render_template(
+        "ai_mentor.html",
+        response_text=response_text,
+        selected_persona=selected_persona,
+        personas=PERSONAS,
+    )
 
 @app.route("/quiz")
 @login_required
