@@ -163,15 +163,12 @@ def generate_quiz():
         excerpt = get_fast_excerpt(key)
         if not excerpt:
             return jsonify({"error": "Could not read content from this ebook."}), 500
-   
-        prompt = f"""You are a mentor quizzing a student on "{TOPICS[key]['title']}".
-Using ONLY this book excerpt, write {count} multiple-choice questions.
-Avoid repeating these questions: {seen}
-Return ONLY a valid JSON array of objects with keys:
-"question", "options" (array of 4 strings), "answer_index" (integer 0-3), and "explanation".
 
-EXCERPT:
-{excerpt}"""
+        prompt = (
+            f"Create {count} multiple-choice quiz questions based on this excerpt:\n\n"
+            f"{excerpt}\n\n"
+            f"Avoid repeating these already-seen items if possible: {seen}"
+        )
 
         response = client.models.generate_content(
             model="gemini-2.5-flash",
@@ -180,13 +177,12 @@ EXCERPT:
                 temperature=0.7,
                 response_mime_type="application/json",
             ),
-     return 
-   response.text, 200, {"Content-Type": "application/json"}
+        )
 
-   except Exception as e:
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": "Failed to generate quiz.", "details": str(e)}), 500
+        return response.text, 200, {"Content-Type": "application/json"}
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 # --- DATABASE HELPERS ---
 @contextmanager
