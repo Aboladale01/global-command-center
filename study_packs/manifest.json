@@ -1,7 +1,5 @@
-Saidi Atolagbe:
-### study_packs/manifest.json (18-Part Plan + 3 Volumes + Master PDF)
 
-`json
+json
 {
   "title": "Wealth Mindset Handbook",
   "total_questions": 96,
@@ -49,4 +47,3 @@ Saidi Atolagbe:
     { "id": "part_18", "start_q": 91, "end_q": 96, "count": 6,  "pdf_volume": 3, "md": "study_packs/md/part_18_q91_q96.md", "html": "study_packs/html/part_18_q91_q96.html", "status": "pending" }
   ]
 }
-`
