@@ -16,3 +16,7 @@ This is a custom-built, Python-powered web engine designed to manage enterprise-
 * Secure Master Admin Login
 * Dynamic Ebook File Routing & Downloading
 * Integrated Multiple-Choice Quiz Engine
+
+   ## Related Packs
+   - **Wealth Mindset Study Pack:** See [`study_packs/README.md`](study_packs/README.md) (Q1–Q96 split packs, manifest, and companion PDFs in [`ebook/`](ebook/)).
+   
