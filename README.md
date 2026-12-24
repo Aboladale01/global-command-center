@@ -19,4 +19,11 @@ This is a custom-built, Python-powered web engine designed to manage enterprise-
 
    ## Related Packs
    - **Wealth Mindset Study Pack:** See [`study_packs/README.md`](study_packs/README.md) (Q1–Q96 split packs, manifest, and companion PDFs in [`ebook/`](ebook/)).
+
+Source folder: wealth_mindset_complete_study_pack.pdf/
+- vol - 1.pdf
+- vol - 2.pdf
+- vol - 3.pdf
+Merged output: Wealth_Mindset_Complete_Study_Pack.pdf
+Companion control PDF: ebook/ (Anchor Protocol Emotional Security)
    
