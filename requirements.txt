@@ -7,3 +7,5 @@ google-genai>=3.7.0
 gunicorn>=21.0.0
 werkzeug>=3.0.0
 pypdf
+markdown>=3.6
+bleach>=6.1
