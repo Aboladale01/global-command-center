@@ -46,6 +46,23 @@ app.secret_key = SECRET_KEY
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "atolagbeking")
 ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
 
+# --- STUDY PACKS CONFIG ---
+PACKS_BASE_DIR = Path(__file__).resolve().parent
+STUDY_PACKS_DIR = PACKS_BASE_DIR / "study_packs"
+MD_DIR = STUDY_PACKS_DIR / "md"
+MANIFEST_PATH = STUDY_PACKS_DIR / "manifest.json"
+
+ALLOWED_TAGS = list(bleach.sanitizer.ALLOWED_TAGS) + [
+    "p", "h1", "h2", "h3", "h4", "pre", "code", "table", "thead", "tbody", "tr", "th", "td", "hr", "br"
+]
+
+ALLOWED_ATTRIBUTES = {
+    **bleach.sanitizer.ALLOWED_ATTRIBUTES,
+    "code": ["class"],
+    "pre": ["class"],
+    "th": ["align"],
+    "td": ["align"],
+}
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
