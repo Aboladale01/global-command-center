@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="container py-4">
+  <div class="mb-3">
+    <a href="{{ url_for('study_packs_index') }}">&larr; All Study Packs</a>
+  </div>
+  <h1 class="mb-4">{{ title }}</h1>
+  <div class="pack-body">{{ content|safe }}</div>
+</article>
+{% endblock %}
