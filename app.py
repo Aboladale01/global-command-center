@@ -659,7 +659,62 @@ def logout():
     session.clear()
     flash("Logged out successfully.", "info")
     return redirect(url_for("login"))
-load_pack_index(),/packs, and /pack/<slug>
+def load_pack_index():
+    if not MANIFEST_PATH.exists():
+        return {}
+    data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    parts = data.get("parts", data) if isinstance(data, dict) else data
+    index = {}
+
+    items = (
+        [{"slug": k, **v} for k, v in parts.items() if isinstance(v, dict)]
+        if isinstance(parts, dict)
+        else parts
+    )
+    for item in items or []:
+        slug = item.get("slug") or item.get("id")
+        filename = item.get("md") or item.get("markdown")
+        if slug and filename:
+            index[slug] = {
+                "title": item.get("title", slug),
+                "file": Path(filename).name,
+            }
+    return index
+
+
+@app.route("/packs")
+def study_packs_index():
+    if not session.get("user_id"):
+        flash("Please log in to view study packs.", "warning")
+        return redirect(url_for("login"))
+    packs = load_pack_index()
+    return render_template("pack_index.html", packs=packs)
+
+
+@app.route("/pack/<slug>")
+def study_pack(slug):
+    if not session.get("user_id"):
+        flash("Please log in to read study packs.", "warning")
+        return redirect(url_for("login"))
+
+    packs = load_pack_index()
+    entry = packs.get(slug)
+    if not entry:
+        abort(404)
+
+    md_path = (MD_DIR / entry["file"]).resolve()
+    if MD_DIR.resolve() not in md_path.parents or not md_path.exists():
+        abort(404)
+
+    raw_md = md_path.read_text(encoding="utf-8")
+    raw_html = markdown.markdown(raw_md, extensions=["fenced_code", "tables"])
+    safe_html = bleach.clean(
+        raw_html,
+        tags=ALLOWED_TAGS,
+        attributes=ALLOWED_ATTRIBUTES,
+        strip=True,
+    )
+    return render_template("pack.html", title=entry["title"], slug=slug, content=safe_html)
 
 if __name__ == "__main__":
     app.run(debug=False)
