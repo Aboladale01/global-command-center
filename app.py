@@ -1,19 +1,32 @@
+import json
 import os
 import random
-import sqlite3
 import re
+import sqlite3
 from contextlib import contextmanager
 from functools import wraps
-from flask import Flask, request, jsonify, session
-from pypdf import PdfReader
-from google import genai
-from google.genai import types
+from pathlib import Path
 
-from flask import Flask, render_template, request, redirect, url_for, session, flash, abort, jsonify
-from flask_wtf.csrf import CSRFProtect
+import bleach
+import markdown
+from flask import (
+    Flask,
+    abort,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from werkzeug.security import generate_password_hash, check_password_hash
+from flask_wtf.csrf import CSRFProtect
+from google import genai
+from google.genai import types
+from pypdf import PdfReader
+from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "database.db")
