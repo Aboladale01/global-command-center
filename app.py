@@ -629,7 +629,7 @@ def logout():
     session.clear()
     flash("Logged out successfully.", "info")
     return redirect(url_for("login"))
-load_pack_index( ), /packs, and /pack/<slug>
+load_pack_index(),/packs, and /pack/<slug>
 
 if __name__ == "__main__":
     app.run(debug=False)
