@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container py-4">
+  <h1 class="mb-3">Wealth Mindset Study Packs</h1>
+  <ul class="list-group">
+    {% for slug, info in packs.items() %}
+      <li class="list-group-item">
+        <a href="{{ url_for('study_pack', slug=slug) }}">{{ info.title }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
