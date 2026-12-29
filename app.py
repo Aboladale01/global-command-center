@@ -686,17 +686,15 @@ def load_pack_index():
 def study_packs_index():
     if not session.get("user_id"):
         flash("Please log in to view study packs.", "warning")
-        return redirect(url_for("login"))
+        return redirect(url_for("login", next=request.path))
     packs = load_pack_index()
     return render_template("pack_index.html", packs=packs)
-
 
 @app.route("/pack/<slug>")
 def study_pack(slug):
     if not session.get("user_id"):
         flash("Please log in to read study packs.", "warning")
-        return redirect(url_for("login"))
-
+        return redirect(url_for("login", next=request.path))
     packs = load_pack_index()
     entry = packs.get(slug)
     if not entry:
