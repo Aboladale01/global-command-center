@@ -326,18 +326,22 @@ def login():
         try:
             with get_db() as conn:
                 user_row = conn.execute(
-                    "SELECT username, email, password FROM users WHERE username = ? OR email = ?",
-                    (identifier, identifier),
-                ).fetchone()
-        except Exception as e:
-            app.logger.error("Login query error: %s", e)
-
-        if user_row and check_password_hash(user_row[2], password):
+                    "SELECT username,         if user_row and check_password_hash(user_row[2], password):
             session.clear()
+            session["user_id"] = user_row[0]  # align with session.get("user_id") checks
             session["user"] = user_row[0]
             session["email"] = user_row[1]
             session["is_admin"] = False
             flash("Welcome back to your portal!", "success")
+
+            next_url = request.form.get("next") or request.args.get("next")
+            if not next_url or not next_url.startswith("/") or next_url.startswith("//"):
+                next_url = url_for("study_packs_index")
+            return redirect(next_url)email, password FROM users WHERE username = ? OR email = ?",
+                    (identifier, identifier),
+                ).fetchone()
+        except Exception as e:
+            app.logger.error("Login query error: %s", e)
             return redirect(url_for("dashboard"))
 
         flash("Invalid credentials or account not found. Please sign up first!", "danger")
