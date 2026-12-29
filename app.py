@@ -326,9 +326,16 @@ def login():
         try:
             with get_db() as conn:
                 user_row = conn.execute(
-                    "SELECT username,         if user_row and check_password_hash(user_row[2], password):
+                    "SELECT username, email, password FROM users WHERE username = ? OR email = ?",
+                    (identifier, identifier),
+                ).fetchone()
+        except Exception as e:
+            app.logger.error("Login query error: %s", e)
+            return redirect(url_for("dashboard"))
+
+        if user_row and check_password_hash(user_row[2], password):
             session.clear()
-            session["user_id"] = user_row[0]  # align with session.get("user_id") checks
+            session["user_id"] = user_row[0]
             session["user"] = user_row[0]
             session["email"] = user_row[1]
             session["is_admin"] = False
@@ -337,17 +344,11 @@ def login():
             next_url = request.form.get("next") or request.args.get("next")
             if not next_url or not next_url.startswith("/") or next_url.startswith("//"):
                 next_url = url_for("study_packs_index")
-            return redirect(next_url)email, password FROM users WHERE username = ? OR email = ?",
-                    (identifier, identifier),
-                ).fetchone()
-        except Exception as e:
-            app.logger.error("Login query error: %s", e)
-            return redirect(url_for("dashboard"))
+            return redirect(next_url)
 
-        flash("Invalid credentials or account not found. Please sign up first!", "danger")
-        return redirect(url_for("login"))
+        flash("Invalid username/email or password.", "danger")
 
-    return render_template("auth.html", mode="login")
+    return render_template("login.html")
 
 @app.route("/ceo-login", methods=["GET", "POST"])
 @limiter.limit("5 per minute", methods=["POST"])
